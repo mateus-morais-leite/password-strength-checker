@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Password Strength Checker — Analisador de Senhas</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            <path d="M9 12l2 2 4-4"></path>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">Analisador de Senhas</h1>
+          <p class="brand-subtitle">Avaliação local de força, padrões previsíveis e recomendações de segurança</p>
+        </div>
+      </div>
+      <div class="status-pill" title="Execução local sem envio de dados para servidores externos">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span>Execução Local • Offline</span>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <section class="panel input-panel" aria-labelledby="input-heading">
+        <div class="panel-header">
+          <h2 id="input-heading" class="panel-title">Teste uma senha fictícia ou candidata</h2>
+          <span id="char-counter" class="mono-muted">0 / 256 caracteres</span>
+        </div>
+
+        <form id="analyzer-form" class="analyzer-form" novalidate>
+          <label for="password-input" class="sr-only">Digite a senha para análise</label>
+          <div class="input-group">
+            <input
+              id="password-input"
+              name="password"
+              type="password"
+              class="password-input"
+              placeholder="Digite uma senha para avaliar sua força..."
+              maxlength="256"
+              autocomplete="new-password"
+              spellcheck="false"
+              autocapitalize="off"
+              autocorrect="off"
+              required
+            >
+            <button
+              id="toggle-visibility"
+              type="button"
+              class="btn btn-ghost"
+              aria-label="Mostrar senha"
+              aria-pressed="false"
+            >
+              Mostrar
+            </button>
+            <button id="clear-btn" type="button" class="btn btn-ghost">
+              Limpar
+            </button>
+            <button id="analyze-btn" type="submit" class="btn btn-primary">
+              Analisar
+            </button>
+          </div>
+
+          <label class="breach-optin" for="check-breach-toggle">
+            <input id="check-breach-toggle" type="checkbox" name="check_breach">
+            <span>
+              <strong>Verificar vazamentos conhecidos (Have I Been Pwned)</strong>
+              <span class="breach-optin-hint">
+                Opcional • executada apenas ao clicar em "Analisar" • envia somente os 5 primeiros caracteres do hash SHA-1 (k-anonymity).
+              </span>
+            </span>
+          </label>
+        </form>
+
+        <p id="error-banner" class="error-banner hidden" role="alert"></p>
+
+        <p class="privacy-note">
+          <strong>Privacidade garantida:</strong> a análise ocorre exclusivamente em <code>127.0.0.1</code>.
+          Nenhuma senha é armazenada, registrada em logs ou transmitida pela internet.
+        </p>
+      </section>
+
+      <section id="empty-state" class="panel empty-state" aria-live="polite">
+        <p class="empty-title">Pronto para analisar</p>
+        <p class="empty-text">
+          Digite uma senha no campo acima para visualizar a classificação, o checklist de critérios,
+          a estimativa de entropia, os padrões inseguros detectados e as recomendações de melhoria.
+        </p>
+      </section>
+
+      <div id="results-container" class="results-grid hidden" aria-live="polite">
+        <section class="panel summary-panel" aria-labelledby="summary-heading">
+          <div class="panel-header">
+            <h2 id="summary-heading" class="panel-title">Força da Senha</h2>
+            <span id="strength-badge" class="strength-badge" data-level="none">—</span>
+          </div>
+
+          <div class="score-row">
+            <div class="score-display">
+              <span id="score-value" class="score-number">0</span>
+              <span class="score-max">/ 100</span>
+            </div>
+            <progress id="strength-bar" class="strength-bar" max="100" value="0" data-level="none">0%</progress>
+          </div>
+
+          <div class="metrics-grid">
+            <div class="metric-card">
+              <span class="metric-label">Comprimento</span>
+              <strong id="metric-length" class="metric-value">0</strong>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label">Entropia Teórica</span>
+              <strong id="metric-entropy" class="metric-value">0.0 bits</strong>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label">Conjunto (Charset)</span>
+              <strong id="metric-charset" class="metric-value">0</strong>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label">Padrões Detectados</span>
+              <strong id="metric-findings" class="metric-value">0</strong>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel criteria-panel" aria-labelledby="criteria-heading">
+          <div class="panel-header">
+            <h2 id="criteria-heading" class="panel-title">Critérios de Composição</h2>
+            <span id="classes-count" class="mono-muted">0 / 4 classes</span>
+          </div>
+          <ul id="criteria-list" class="criteria-list"></ul>
+        </section>
+
+        <section class="panel findings-panel" aria-labelledby="findings-heading">
+          <div class="panel-header">
+            <h2 id="findings-heading" class="panel-title">Análise de Segurança</h2>
+          </div>
+          <div id="breach-box" class="breach-box" data-status="not_checked">
+            <span class="breach-title">Verificação de vazamentos (HIBP)</span>
+            <p id="breach-message" class="breach-text">
+              Verificação de vazamentos não solicitada (modo 100% offline).
+            </p>
+          </div>
+          <ul id="findings-list" class="findings-list"></ul>
+          <div class="limitation-box">
+            <span class="limitation-title">Limitação da estimativa de entropia</span>
+            <p id="entropy-note" class="limitation-text"></p>
+          </div>
+        </section>
+
+        <section class="panel details-panel" aria-labelledby="reasons-heading">
+          <div class="panel-header">
+            <h2 id="reasons-heading" class="panel-title">Diagnóstico e Recomendações</h2>
+          </div>
+
+          <div class="details-block">
+            <h3 class="subheading">Por que recebeu esta classificação</h3>
+            <ul id="reasons-list" class="bullet-list"></ul>
+          </div>
+
+          <div class="details-block">
+            <h3 class="subheading">Recomendações de Segurança</h3>
+            <ul id="recommendations-list" class="recommendation-list"></ul>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <p>
+        Password Strength Checker • Análise heurística offline inspirada nas diretrizes do NIST SP 800-63B.
+        Esta ferramenta auxilia na avaliação de senhas, mas não substitui um gerenciador de senhas nem MFA.
+      </p>
+    </footer>
+  </div>
+</body>
+</html>

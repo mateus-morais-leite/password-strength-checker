@@ -1,0 +1,3 @@
+# A definição oficial de dependências fica em pyproject.toml.
+# Instala o pacote em modo editável junto com suas dependências de execução:
+-e .

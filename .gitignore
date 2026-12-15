@@ -1,0 +1,32 @@
+# Arquivos compilados e otimizados do Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Ambientes virtuais
+.venv/
+venv/
+ENV/
+env/
+
+# Artefatos de empacotamento e build
+build/
+dist/
+*.egg-info/
+
+# Caches de testes e linter
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Variáveis de ambiente e logs
+.env
+.env.*
+*.log
+
+# Arquivos de editores e sistema operacional
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
