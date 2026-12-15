@@ -1,5 +1,9 @@
 # Password Strength Checker
 
+[![CI](https://github.com/mateus-morais-leite/password-strength-checker/actions/workflows/tests.yml/badge.svg)](https://github.com/mateus-morais-leite/password-strength-checker/actions/workflows/tests.yml)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-3776ab?logo=python&logoColor=white)](https://www.python.org/)
+[![Licença: MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-10b981.svg)](LICENSE)
+
 Aplicação local desenvolvida em Python para avaliação de força de senhas, detecção de padrões previsíveis, estimativa transparente de entropia e recomendações práticas de segurança — com foco em boas práticas de **Cybersecurity** e engenharia de software.
 
 ---
