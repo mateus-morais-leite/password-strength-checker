@@ -71,8 +71,8 @@ Para o detalhamento dos módulos, fluxo de dados e pesos do sistema de pontuaç�
 ### 1. Clonar o repositório
 
 ```bash
-git clone <url-do-repositorio>
-cd password-strenght-checker
+git clone https://github.com/mateus-morais-leite/password-strength-checker.git
+cd password-strength-checker
 ```
 
 ### 2. Criar e ativar o ambiente virtual (`venv`)
