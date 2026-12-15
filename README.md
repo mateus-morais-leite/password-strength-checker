@@ -6,6 +6,8 @@
 
 Aplicação local desenvolvida em Python para avaliação de força de senhas, detecção de padrões previsíveis, estimativa transparente de entropia e recomendações práticas de segurança — com foco em boas práticas de **Cybersecurity** e engenharia de software.
 
+![Interface do Password Strength Checker analisando uma senha fictícia](docs/assets/preview.jpg)
+
 ---
 
 ## Objetivo e Problema que Resolve
